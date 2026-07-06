@@ -17,7 +17,7 @@
                        │ Audio PCM 16kHz
                        ↓
 ┌─────────────────────────────────────────────────────┐
-│         CLIENTE PYTHON (client/tessia_client.py)     │
+│         CLIENTE PYTHON (client/main.py + módulos)    │
 │   - WebRTC VAD  → detecta voz real                  │
 │   - Vosk        → detecta wake word "Tessia"         │
 │   - faster-whisper → transcribe el comando          │
@@ -80,7 +80,14 @@
 orion/
 │
 ├── client/                           # Cliente de voz Python
-│   ├── tessia_client.py               # Pipeline completo: VAD + wake word + STT + TTS
+│   ├── main.py                        # Bucle principal: orquesta wake word + VAD + STT + TTS
+│   ├── config.py                     # Env vars y constantes
+│   ├── wakeword.py                   # Vosk (wake word "Tessia") — reemplazable por OpenWakeWord
+│   ├── vad.py                        # WebRTC VAD (detección de voz) — reemplazable por Silero
+│   ├── stt.py                        # faster-whisper (transcripción)
+│   ├── tts.py                        # ElevenLabs + fallback Kokoro (síntesis de voz)
+│   ├── audio.py                      # Guardado/normalización de WAV, beep
+│   ├── api.py                        # Cliente HTTP hacia el backend
 │   ├── requirements.txt              # Dependencias Python
 │   └── models/                       # Modelos descargados automáticamente (git-ignored)
 │       └── vosk-model-small-es-0.42/
