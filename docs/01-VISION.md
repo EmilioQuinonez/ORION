@@ -237,7 +237,7 @@ MVP 1 (Semana 1-3)      MVP 2 (Semana 4-5)      MVP 3+ (Semana 6+)
                                                   └─ Integraciones
 ```
 
-**Nota:** el frontend web (React) no está en MVP 2 — el cliente de voz por terminal (`tessia_client.py`) cubre esa necesidad hasta MVP 3+ (ver `docs/06-ROADMAP.md`, sección "Descartado").
+**Nota:** el frontend web (React) no está en MVP 2 — el cliente de voz por terminal (`client/main.py`) cubre esa necesidad hasta MVP 3+ (ver `docs/06-ROADMAP.md`, sección "Descartado").
 
 ---
 
