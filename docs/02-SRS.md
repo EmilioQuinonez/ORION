@@ -1,9 +1,9 @@
 # SRS - Especificación de Requisitos de Software
 
 **Proyecto:** Tessia - Asistente de Voz Local  
-**Versión:** 1.1  
-**Fecha:** Junio 2026  
-**Estado:** MVP 1 completado
+**Versión:** 1.2  
+**Fecha:** Julio 2026  
+**Estado:** MVP 1 completado (ver nota de testing en sección 8)
 
 ---
 
@@ -109,23 +109,45 @@ Este documento cubre MVP 1-3 (primeras 8 semanas de desarrollo). MVPs posteriore
 
 ---
 
-### RF-004: Síntesis de Voz (Kokoro)
+### RF-004: Síntesis de Voz (ElevenLabs + Kokoro fallback)
 
 **Descripción:** Convertir respuesta a audio reproducible
 
 **Requisitos:**
 
-- Usar `kokoro` (Python) con `KPipeline`
-- Voz configurable via `.env` (`KOKORO_PY_VOICE`, default `ef_dora`)
-- Velocidad configurable (`KOKORO_SPEED`)
+- TTS primario: ElevenLabs (nube), configurable via `.env` (`ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, default voz Rachel)
+- Fallback automático a `kokoro` (Python, local) si ElevenLabs no está configurado o falla
+- Voz de Kokoro configurable via `.env` (`KOKORO_PY_VOICE`, default `ef_dora`)
+- Velocidad de Kokoro configurable (`KOKORO_SPEED`)
 - Reproducción automática en parlantes a 24kHz
 - Normalización de audio con `sox` si disponible
 
 **Criterios de Aceptación:**
 
-- [x] Genera audio desde texto
+- [x] Genera audio desde texto (ElevenLabs)
+- [x] Cae a Kokoro automáticamente si ElevenLabs falla o no hay API key
 - [x] Se reproduce sin lag
 - [x] Audible y comprensible
+
+---
+
+### RF-004b: Consulta de Clima
+
+**Descripción:** Informar el clima actual o pronóstico de días futuros
+
+**Requisitos:**
+
+- Acciones: `get_weather` (clima actual) y `get_forecast` (pronóstico por día)
+- Fuente de datos: wttr.in (gratis, sin API key)
+- Parámetro `city` opcional (default: ciudad configurada del usuario)
+- Parámetro `day` opcional en `get_forecast` (hoy, mañana, pasado mañana)
+- Respuesta incluye condición, temperatura mín/máx y probabilidad de lluvia
+
+**Criterios de Aceptación:**
+
+- [x] "¿Cómo está el clima?" responde con condición y temperatura actuales
+- [x] "¿Cómo va a estar el clima mañana en Guadalajara?" responde pronóstico de esa ciudad y día
+- [x] Sin ciudad especificada, usa la ciudad por defecto
 
 ---
 
@@ -135,7 +157,7 @@ Este documento cubre MVP 1-3 (primeras 8 semanas de desarrollo). MVPs posteriore
 
 **Requisitos:**
 
-- 22 acciones implementadas: abrir apps, volumen, captura de pantalla, búsqueda web, YouTube, fecha/hora, batería, bloquear pantalla, música
+- 29 acciones implementadas: abrir apps, volumen, captura de pantalla, búsqueda web, YouTube, fecha/hora, batería, bloquear pantalla, música (play/stop/next/previous/canción/artista/playlist/track actual), clima (actual y pronóstico)
 - Ejecutar comandos del sistema via `execFile` (nunca `exec` para evitar injection)
 - Búsqueda en internet y apertura de URLs
 
@@ -269,9 +291,10 @@ Tiempo máx      | 300s  | 300s | 60s
 
 ### RNF-004: Privacidad
 
-- 100% offline (faster-whisper, Ollama, Kokoro local)
+- 100% offline si se usa Kokoro (faster-whisper, Ollama, Kokoro local)
+- ElevenLabs (TTS por defecto) es un servicio en la nube OPCIONAL; el texto de la respuesta se envía a su API — desactivarlo cae automáticamente a Kokoro local
 - BD en disco local (PostgreSQL)
-- Datos NUNCA a terceros sin consentimiento
+- Datos NUNCA a terceros sin consentimiento explícito
 - Fallback a Claude API es OPCIONAL
 
 ### RNF-005: Escalabilidad
@@ -305,7 +328,9 @@ Tiempo máx      | 300s  | 300s | 60s
 
 - faster-whisper: Gratis (open source)
 - Ollama: Gratis (open source)
-- Kokoro: Gratis (open source)
+- Kokoro: Gratis (open source, fallback de TTS)
+- ElevenLabs: Plan gratuito con límite mensual (TTS primario opcional; sin él, $0 con Kokoro)
+- wttr.in (clima): Gratis, sin API key
 - Vosk: Gratis (open source)
 - PostgreSQL: Gratis
 - Node.js / Python: Gratis
@@ -460,10 +485,10 @@ CONFIGURACIÓN
 ### MVP 1: Backend Base ✅
 
 - [x] Puedo hablar y escucho respuesta
-- [x] Ejecuta 20+ comandos simples (22 implementados)
-- [x] Funciona offline (Vosk, Whisper, Ollama, Kokoro locales)
+- [x] Ejecuta 20+ comandos simples (29 implementados)
+- [x] Funciona offline (Vosk, Whisper, Ollama, Kokoro locales); ElevenLabs es un TTS en la nube opcional con fallback automático a Kokoro
 - [x] BD guarda historial
-- [x] 80%+ tests pasando (40/40, 100%)
+- [ ] 80%+ tests pasando — actualmente 48/72 (67%); los tests de música/clima fallan por un mock de `child_process` roto que además ejecuta comandos reales en la máquina durante la suite
 
 ### MVP 2: Voz Completa
 

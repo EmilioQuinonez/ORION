@@ -12,6 +12,7 @@ Un **asistente de IA personal por voz** que funciona completamente en local, res
 "Tessia, abre Apple Music"
 "¿Cuál es la capital de Francia?"
 "Reproduce música relajante"
+"¿Cómo va a estar el clima mañana en Guadalajara?"
 
 → Todo funciona offline, sin enviar datos a terceros
 ```
@@ -89,7 +90,8 @@ Un asistente como **Siri, Alexa o Google Assistant**, pero:
 │      ↓                               │
 │  HTTP POST /api/voice/chat           │
 │      ↓                               │
-│  Kokoro TTS  ← sintetiza respuesta   │
+│  ElevenLabs TTS ← sintetiza respuesta│
+│  (fallback: Kokoro local si falla)   │
 └──────────────┬───────────────────────┘
                │ texto
                ↓
@@ -176,9 +178,10 @@ npm start
 - **LLM:** Ollama + Qwen 2.5 (gratis)
 - **Wake word:** Vosk modelo español (gratis, ~45MB)
 - **STT:** faster-whisper (gratis, local)
-- **TTS:** Kokoro Python (gratis, local)
+- **TTS:** ElevenLabs (plan gratuito con límite mensual) con fallback automático a Kokoro Python (gratis, local, sin límite)
 - **VAD:** WebRTC VAD (gratis)
-- **TOTAL:** $0
+- **Clima:** wttr.in (gratis, sin API key)
+- **TOTAL:** $0 (ElevenLabs es opcional; sin él, todo sigue siendo $0 y 100% local)
 
 ---
 
@@ -191,7 +194,7 @@ npm start
 | VAD | `webrtcvad` | Detecta si hay voz real (no amplitud) |
 | Wake word | `vosk` | Detecta "Tessia" en tiempo real |
 | STT | `faster-whisper` | Transcribe el comando |
-| TTS | `kokoro` | Sintetiza la respuesta en voz |
+| TTS | ElevenLabs (nube) → `kokoro` (fallback local) | Sintetiza la respuesta en voz |
 | Audio | `sounddevice` | Captura y reproduce audio |
 
 ### Backend TypeScript (`src/`)
@@ -270,20 +273,24 @@ Normal — descarga el modelo (~82MB) solo la primera ejecución.
 
 ```
 MVP 1: Completado ✅
-├─ Backend Express + Prisma:  ✅
-├─ VAD (WebRTC):              ✅
-├─ Wake word (Vosk):          ✅
-├─ STT (faster-whisper):      ✅
-├─ TTS (Kokoro Python):       ✅
-├─ LLM (Ollama + Qwen 2.5):   ✅
-├─ 22+ comandos:              ✅
-├─ Testing:                   ✅
-└─ Docs:                      ✅
+├─ Backend Express + Prisma:        ✅
+├─ VAD (WebRTC):                    ✅
+├─ Wake word (Vosk):                ✅
+├─ STT (faster-whisper):            ✅
+├─ TTS (ElevenLabs + Kokoro fallback): ✅
+├─ LLM (Ollama + Qwen 2.5):         ✅
+├─ 29 comandos (música, clima, sistema): ✅
+├─ Testing:                        ⚠️ (ver nota abajo)
+└─ Docs:                           ✅
+
+⚠️ Nota: la suite de tests de comandService tiene un mock de
+child_process roto que hace que los tests de música/clima
+ejecuten comandos reales en la máquina. Pendiente de arreglar.
 
 MVP 2: Planeado → ver docs/06-ROADMAP.md
 ```
 
 ---
 
-**Última actualización:** Junio 2026
+**Última actualización:** Julio 2026
 **Versión:** 0.1.0
