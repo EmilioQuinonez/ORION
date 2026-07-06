@@ -21,7 +21,8 @@
 │   - WebRTC VAD  → detecta voz real                  │
 │   - Vosk        → detecta wake word "Tessia"         │
 │   - faster-whisper → transcribe el comando          │
-│   - Kokoro TTS  → sintetiza la respuesta            │
+│   - ElevenLabs TTS → sintetiza la respuesta         │
+│     (fallback: Kokoro local si falla o no hay key)  │
 └──────────────────────┬──────────────────────────────┘
                        │ POST /api/voice/chat { text }
                        ↓
@@ -505,7 +506,7 @@ constants.ts
    })
 
 8. CLIENTE PYTHON
-   Recibe JSON → Kokoro TTS → sounddevice reproduce
+   Recibe JSON → ElevenLabs TTS (fallback: Kokoro) → sounddevice reproduce
 
 ```
 
@@ -547,7 +548,7 @@ Mismo flujo PERO con:
 - **WebRTC VAD** (`webrtcvad`) - Detección de voz
 - **Vosk** (modelo español 45MB) - Wake word "Tessia"
 - **faster-whisper** - STT (transcripción)
-- **Kokoro** (voz ef_dora) - TTS
+- **ElevenLabs** - TTS primario (nube); fallback automático a **Kokoro** (voz ef_dora, local) si falla o no hay API key
 - **Ollama** (localhost:11434) - LLM local
 
 ### Testing
