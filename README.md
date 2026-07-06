@@ -280,12 +280,8 @@ MVP 1: Completado ✅
 ├─ TTS (ElevenLabs + Kokoro fallback): ✅
 ├─ LLM (Ollama + Qwen 2.5):         ✅
 ├─ 29 comandos (música, clima, sistema): ✅
-├─ Testing:                        ⚠️ (ver nota abajo)
+├─ Testing:                        ✅ (72/72 pasando)
 └─ Docs:                           ✅
-
-⚠️ Nota: la suite de tests de comandService tiene un mock de
-child_process roto que hace que los tests de música/clima
-ejecuten comandos reales en la máquina. Pendiente de arreglar.
 
 MVP 2: Planeado → ver docs/06-ROADMAP.md
 ```

@@ -578,14 +578,18 @@ Mismo flujo PERO con:
 └─ Sin Zod (no hay interfaz)
 ```
 
-### MVP 2 (Streaming + Frontend)
+### MVP 2 (Streaming + Voz Mejorada — sin frontend)
 
 ```
 ├─ Agregar schemas/ con Zod
 ├─ Validar input con Zod
-├─ WebSocket handlers
-└─ Frontend React + validación cliente
+├─ WebSocket handlers (streaming token a token)
+├─ OpenWakeWord + Silero VAD en el cliente Python
+├─ Cliente Python modularizado
+└─ Tests pytest para el cliente Python
 ```
+
+**Nota:** el frontend React queda pospuesto a MVP 3+ (ver `docs/06-ROADMAP.md`).
 
 ### MVP 3 (Multi-usuario)
 
