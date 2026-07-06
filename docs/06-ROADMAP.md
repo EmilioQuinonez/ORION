@@ -12,7 +12,7 @@ Registro de mejoras planeadas. Ordenadas por prioridad e impacto.
 **Qué hay que hacer:**
 1. Grabar 20-50 ejemplos de tu voz diciendo "Tessia" en condiciones variadas (cerca, lejos, con ruido)
 2. Entrenar un modelo `.onnx` con los scripts de fine-tuning de OpenWakeWord
-3. Reemplazar el bloque de Vosk en el bucle de wake word de `tessia_client.py`:
+3. Reemplazar el bloque de Vosk en `client/wakeword.py` (funciones `load_recognizer` y `scan_for_wake_word`):
    ```python
    # En vez de Vosk leyendo texto y buscando "orion"...
    model = openwakeword.Model(wakeword_models=['tessia_custom.onnx'])
@@ -31,30 +31,30 @@ Registro de mejoras planeadas. Ordenadas por prioridad e impacto.
 
 **Qué hay que hacer:**
 1. Instalar `silero-vad` y `onnxruntime` en el `.venv`
-2. Reemplazar `webrtcvad.Vad` por la API de Silero en `record_with_vad()`
+2. Reemplazar `webrtcvad.Vad` por la API de Silero en `client/vad.py` (función `record_with_vad()`)
 3. Ajustar el threshold de confianza (recomendado: 0.5)
 
 **Nota:** No requiere PyTorch si se usa con `onnxruntime` directamente.
 
 ---
 
-### 3. Modularizar el cliente Python
-**Por qué:** Cuando se agreguen OpenWakeWord y Silero, `tessia_client.py` superará las 500-600 líneas y será difícil de mantener.
+### 3. Modularizar el cliente Python ✅ Completado
+**Por qué:** El monolito `tessia_client.py` (411 líneas) iba a superar las 500-600 líneas al agregar OpenWakeWord y Silero, y era difícil de mantener.
 
-**Estructura propuesta:**
+**Estructura implementada:**
 ```
 client/
 ├── main.py          # solo el bucle principal
 ├── config.py        # constantes y env vars
-├── wakeword.py      # Vosk → OpenWakeWord (intercambiable)
-├── vad.py           # WebRTC VAD → Silero (intercambiable)
+├── wakeword.py      # Vosk (intercambiable por OpenWakeWord)
+├── vad.py           # WebRTC VAD (intercambiable por Silero)
 ├── stt.py           # faster-whisper
-├── tts.py           # Kokoro
+├── tts.py           # ElevenLabs + fallback Kokoro
 ├── audio.py         # grabación, save_wav, sox
 └── api.py           # requests al backend
 ```
 
-**Cuándo hacerlo:** Al implementar OpenWakeWord o Silero VAD.
+Se hizo antes de los puntos 1 y 2 (en vez de junto con ellos) para no mezclar un refactor con un cambio de tecnología en el mismo paso — más fácil de verificar que nada se rompió.
 
 ---
 
@@ -126,7 +126,7 @@ Similitud < 0.85 → ignorar
 ## Infraestructura
 
 ### 10. Tests del cliente Python
-**Por qué:** Ahora no hay tests para `tessia_client.py`. Si se modulariza (punto 3), cada módulo debería tener tests.
+**Por qué:** Ahora no hay tests para el cliente Python. Con el punto 3 ya completado, cada módulo (`wakeword.py`, `vad.py`, `stt.py`, `tts.py`, `audio.py`, `api.py`) se puede testear de forma aislada.
 
 **Herramienta:** `pytest`
 
