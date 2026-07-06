@@ -78,7 +78,7 @@ Un asistente como **Siri, Alexa o Google Assistant**, pero:
 ```
 ┌──────────────────────────────────────┐
 │         CLIENTE PYTHON               │
-│  client/tessia_client.py              │
+│  client/main.py (orquesta módulos)   │
 │                                      │
 │  Micrófono                           │
 │      ↓                               │
