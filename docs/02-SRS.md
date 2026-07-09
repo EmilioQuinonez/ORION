@@ -496,8 +496,7 @@ CONFIGURACIÓN
 - [ ] WebSocket funciona
 - [ ] OpenWakeWord reemplaza a Vosk para wake word
 - [ ] Silero VAD reemplaza a WebRTC VAD
-- [ ] Cliente Python modularizado (`wakeword.py`, `vad.py`, `stt.py`, `tts.py`, etc.)
-- [ ] Tests con `pytest` para el cliente Python
+- [x] Cliente Python modularizado (`wakeword.py`, `vad.py`, `stt.py`, `tts.py`, `audio.py`, `api.py`, `main.py`)
 - [ ] Conversación fluida
 
 ### MVP 3: Multi-usuario
