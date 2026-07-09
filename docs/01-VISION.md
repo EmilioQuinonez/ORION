@@ -226,15 +226,18 @@ Tessia es **exitoso** cuando:
 ## Roadmap Visual
 
 ```
-MVP 1 (Semana 1-3)      MVP 2 (Semana 4-5)    MVP 3+ (Semana 6+)
-│                       │                      │
-├─ Backend Base         ├─ Streaming           ├─ Multi-user
-├─ STT Working          ├─ WebSocket           ├─ Speaker ID
-├─ LLM Working          ├─ Better UI           ├─ Memoria
-├─ TTS Working          └─ 20+ Comandos        ├─ Permisos
-├─ 20+ Comandos                                ├─ Domótica
-└─ Tests Básicos                               └─ Integraciones
+MVP 1 (Semana 1-3)      MVP 2 (Semana 4-5)      MVP 3+ (Semana 6+)
+│                       │                        │
+├─ Backend Base         ├─ Streaming (WebSocket) ├─ Multi-user
+├─ STT Working          ├─ OpenWakeWord           ├─ Speaker ID
+├─ LLM Working          ├─ Silero VAD             ├─ Memoria
+├─ TTS Working          ├─ Cliente Python         ├─ Permisos
+├─ 20+ Comandos         │  modularizado           ├─ Domótica
+└─ Tests Básicos        └─ Tests pytest           ├─ Frontend React
+                                                  └─ Integraciones
 ```
+
+**Nota:** el frontend web (React) no está en MVP 2 — el cliente de voz por terminal (`client/main.py`) cubre esa necesidad hasta MVP 3+ (ver `docs/06-ROADMAP.md`, sección "Descartado").
 
 ---
 

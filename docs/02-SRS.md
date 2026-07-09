@@ -3,7 +3,7 @@
 **Proyecto:** Tessia - Asistente de Voz Local  
 **Versión:** 1.2  
 **Fecha:** Julio 2026  
-**Estado:** MVP 1 completado (ver nota de testing en sección 8)
+**Estado:** MVP 1 completado
 
 ---
 
@@ -488,13 +488,15 @@ CONFIGURACIÓN
 - [x] Ejecuta 20+ comandos simples (29 implementados)
 - [x] Funciona offline (Vosk, Whisper, Ollama, Kokoro locales); ElevenLabs es un TTS en la nube opcional con fallback automático a Kokoro
 - [x] BD guarda historial
-- [ ] 80%+ tests pasando — actualmente 48/72 (67%); los tests de música/clima fallan por un mock de `child_process` roto que además ejecuta comandos reales en la máquina durante la suite
+- [x] 80%+ tests pasando (72/72, 100%)
 
-### MVP 2: Voz Completa
+### MVP 2: Voz Completa (sin frontend — ver docs/06-ROADMAP.md)
 
-- [ ] Streaming de respuestas
+- [ ] Streaming de respuestas (WebSocket, token a token)
 - [ ] WebSocket funciona
-- [ ] UI responsive
+- [ ] OpenWakeWord reemplaza a Vosk para wake word
+- [ ] Silero VAD reemplaza a WebRTC VAD
+- [x] Cliente Python modularizado (`wakeword.py`, `vad.py`, `stt.py`, `tts.py`, `audio.py`, `api.py`, `main.py`)
 - [ ] Conversación fluida
 
 ### MVP 3: Multi-usuario
