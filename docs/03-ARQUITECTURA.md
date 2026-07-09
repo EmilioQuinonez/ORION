@@ -592,11 +592,12 @@ Mismo flujo PERO con:
 ├─ Validar input con Zod
 ├─ WebSocket handlers (streaming token a token)
 ├─ OpenWakeWord + Silero VAD en el cliente Python
-├─ Cliente Python modularizado
-└─ Tests pytest para el cliente Python
+└─ Cliente Python modularizado ✅
 ```
 
-**Nota:** el frontend React queda pospuesto a MVP 3+ (ver `docs/06-ROADMAP.md`).
+**Notas:**
+
+- El frontend React queda pospuesto a MVP 3+ (ver `docs/06-ROADMAP.md`).
 
 ### MVP 3 (Multi-usuario)
 
