@@ -3,7 +3,7 @@ faster-whisper
 kokoro
 elevenlabs
 sounddevice
-requests
+websocket-client
 python-dotenv
 numpy
 webrtcvad
