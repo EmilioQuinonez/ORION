@@ -20,7 +20,10 @@ interface ProcessResult {
   actionResult: string | null;
 }
 
-async function processTranscript(transcript: string): Promise<ProcessResult> {
+async function processTranscript(
+  transcript: string,
+  onToken?: (token: string) => void,
+): Promise<ProcessResult> {
   const history = await messageModel.findRecent(DEFAULT_USER_ID, 10);
 
   await messageModel.create({ userId: DEFAULT_USER_ID, role: 'user', content: transcript });
@@ -28,21 +31,26 @@ async function processTranscript(transcript: string): Promise<ProcessResult> {
   const intent = await llmService.detectIntent(transcript);
   logger.info({ intent }, 'Intención detectada');
 
+  const respond = (commandResult: string | null): Promise<string> =>
+    onToken
+      ? llmService.generateResponseStream(transcript, commandResult, history, onToken)
+      : llmService.generateResponse(transcript, commandResult, history);
+
   let responseText: string;
   let actionResult: string | null = null;
 
   if (intent.action === 'general_question') {
-    responseText = await llmService.generateResponse(transcript, null, history);
+    responseText = await respond(null);
   } else if (!securityService.isCommandAllowed(intent)) {
     throw new CommandError(`Acción no permitida: ${intent.action}`);
   } else {
     actionResult = await commandService.execute(intent.action as ActionName, intent.params);
 
     if (actionResult === '__LLM_ANSWER__') {
-      responseText = await llmService.generateResponse(transcript, null, history);
+      responseText = await respond(null);
       actionResult = null;
     } else {
-      responseText = await llmService.generateResponse(transcript, actionResult, history);
+      responseText = await respond(actionResult);
     }
   }
 
@@ -73,5 +81,10 @@ export const voiceController = {
     } catch (err) {
       next(err);
     }
+  },
+
+  async chatStream(transcript: string, onToken: (token: string) => void): Promise<ProcessResult> {
+    await ensureDefaultUser();
+    return processTranscript(transcript, onToken);
   },
 };

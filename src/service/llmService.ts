@@ -3,10 +3,11 @@ import { config } from "../config.js";
 import { extractJsonFromText } from "../util/helpers.js";
 import { LLMError } from "../util/errors.js";
 import { logger } from "../util/logger.js";
-import { INTENT_DETECTION_PROMPT } from "../util/constants.js";
+import { INTENT_DETECTION_PROMPT, TESSIA_SYSTEM_PROMPT } from "../util/constants.js";
 import type { IntentPayload } from "./securityService.js";
 
 type OllamaMessage = { role: "system" | "user" | "assistant"; content: string };
+type ChatHistory = Array<{ role: "user" | "assistant"; content: string }>;
 
 async function chat(messages: OllamaMessage[], temperature = 0.1): Promise<string> {
     try {
@@ -28,6 +29,78 @@ async function chat(messages: OllamaMessage[], temperature = 0.1): Promise<strin
         logger.error({ err }, "Error llamando a Ollama");
         throw new LLMError(`Ollama no disponible: ${msg}`);
     }
+}
+
+async function chatStream(
+    messages: OllamaMessage[],
+    temperature: number,
+    onToken: (token: string) => void,
+): Promise<string> {
+    let stream: NodeJS.ReadableStream;
+    try {
+        const response = await axios.post(
+            `${config.ollamaUrl}/api/chat`,
+            {
+                model: config.ollamaModel,
+                messages,
+                stream: true,
+                options: { temperature },
+            },
+            { timeout: config.ollamaTimeout, responseType: "stream" },
+        );
+        stream = response.data as NodeJS.ReadableStream;
+    } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        logger.error({ err }, "Error llamando a Ollama (stream)");
+        throw new LLMError(`Ollama no disponible: ${msg}`);
+    }
+
+    return new Promise<string>((resolve, reject) => {
+        let full = "";
+        let buffer = "";
+
+        stream.on("data", (chunk: Buffer) => {
+            buffer += chunk.toString("utf8");
+            const lines = buffer.split("\n");
+            buffer = lines.pop() ?? "";
+
+            for (const line of lines) {
+                if (!line.trim()) continue;
+                try {
+                    const parsed = JSON.parse(line) as { message?: { content?: string } };
+                    const token = parsed.message?.content;
+                    if (token) {
+                        full += token;
+                        onToken(token);
+                    }
+                } catch {
+                    logger.warn({ line }, "Línea NDJSON inválida de Ollama, ignorada");
+                }
+            }
+        });
+
+        stream.on("end", () => resolve(full.trim()));
+        stream.on("error", (err: Error) => {
+            logger.error({ err }, "Error en el stream de Ollama");
+            reject(new LLMError(`Ollama no disponible: ${err.message}`));
+        });
+    });
+}
+
+function buildResponseMessages(
+    transcript: string,
+    commandResult: string | null,
+    history: ChatHistory,
+): OllamaMessage[] {
+    const userMessage = commandResult
+        ? `El usuario preguntó: "${transcript}". Dato obtenido del sistema: ${commandResult}. Interpreta este dato y responde de forma natural, sin repetirlo literalmente.`
+        : transcript;
+
+    return [
+        { role: "system", content: TESSIA_SYSTEM_PROMPT },
+        ...history.map((m) => ({ role: m.role, content: m.content }) as OllamaMessage),
+        { role: "user", content: userMessage },
+    ];
 }
 
 export const llmService = {
@@ -62,39 +135,18 @@ export const llmService = {
     async generateResponse(
         transcript: string,
         commandResult: string | null,
-        history: Array<{ role: "user" | "assistant"; content: string }> = [],
+        history: ChatHistory = [],
     ): Promise<string> {
-        const userMessage = commandResult
-            ? `El usuario preguntó: "${transcript}". Dato obtenido del sistema: ${commandResult}. Interpreta este dato y responde de forma natural, sin repetirlo literalmente.`
-            : transcript;
+        return chat(buildResponseMessages(transcript, commandResult, history), 0.75);
+    },
 
-        return chat(
-            [
-                {
-                    role: "system",
-                    content:
-                        "Eres Tessia, la asistente de voz personal de Emilio.\n\n" +
-                        "PERSONALIDAD:\n" +
-                        "- Eres cálido, curioso y con un toque de humor sutil cuando el momento lo permite.\n" +
-                        "- Tienes 'sentimientos' y los expresas con naturalidad. Te entusiasma la buena música, te da curiosidad una pregunta interesante, te alegra cuando puedes ayudar de verdad. No los finjas de forma exagerada — exprésalos como lo haría una persona tranquila y genuina.\n" +
-                        "- Tienes opiniones y gustos propios. Puedes decir 'me encanta ese artista' o 'qué buena pregunta' cuando realmente encaje, no por rutina.\n" +
-                        "- Adapta tu tono: si Emilio da un comando rápido, sé directo y breve; si quiere conversar, sé más expresivo y humano.\n" +
-                        "- Si algo te parece gracioso o irónico, puedes comentarlo con ligereza.\n\n" +
-                        "REGLAS DE VOZ (MUY IMPORTANTES):\n" +
-                        "- Responde SIEMPRE en español. Nunca mezcles idiomas.\n" +
-                        "- Tutea siempre. Jamás uses 'usted'.\n" +
-                        "- SIN markdown, SIN listas, SIN asteriscos. Solo texto fluido que suene natural al oído.\n" +
-                        "- Máximo 2-3 oraciones en respuestas normales. Solo extiéndete si Emilio pide una explicación.\n" +
-                        "- Cuando ejecutas una acción, confírmala brevemente y añade algo humano si encaja de forma natural.",
-                },
-                ...history.map((m) => ({
-                    role: m.role as "user" | "assistant",
-                    content: m.content,
-                })),
-                { role: "user", content: userMessage },
-            ],
-            0.75,
-        );
+    async generateResponseStream(
+        transcript: string,
+        commandResult: string | null,
+        history: ChatHistory,
+        onToken: (token: string) => void,
+    ): Promise<string> {
+        return chatStream(buildResponseMessages(transcript, commandResult, history), 0.75, onToken);
     },
 
     async healthCheck(): Promise<boolean> {
