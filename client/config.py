@@ -6,6 +6,7 @@ _env = dotenv_values(os.path.join(os.path.dirname(__file__), '..', '.env'))
 DEBUG = os.environ.get('TESSIA_DEBUG', '').lower() in ('1', 'true')
 
 API_URL         = f"http://localhost:{_env.get('PORT', '3000')}/api"
+WS_URL          = f"ws://localhost:{_env.get('PORT', '3000')}/ws"
 SAMPLE_RATE     = 16000
 
 # WebRTC VAD trabaja con frames de exactamente 10, 20 o 30 ms

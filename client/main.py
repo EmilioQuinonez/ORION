@@ -10,8 +10,8 @@ import sys
 import tempfile
 from typing import List, Optional
 
-import requests
 import sounddevice as sd
+import websocket
 
 import audio
 import config
@@ -35,11 +35,12 @@ def process_frames(frames: List[bytes]) -> Optional[str]:
             print('No se detectó voz\n')
             return None
         print(f'Tu: "{transcript}"')
-        result = send_to_tessia(transcript)
-        print(f'Tessia: "{result["response"]}"\n')
+        print('Tessia: "', end='', flush=True)
+        result = send_to_tessia(transcript, on_token=lambda t: print(t, end='', flush=True))
+        print('"\n')
         tts.speak(result['response'])
         return transcript
-    except requests.RequestException as e:
+    except (OSError, RuntimeError, websocket.WebSocketException) as e:
         print(f'Error al conectar con el servidor: {e}\n')
         return None
     except Exception as e:
